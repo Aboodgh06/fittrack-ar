@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101713"><meta name="description" content="منظم تمارين عربي يسجل الأوزان والتكرارات محلياً">
+<link rel="manifest" href="manifest.webmanifest">
+<title>FitTrack | تتبع تمارينك</title>
+<style>
+:root{--bg:#0c120f;--panel:#151f19;--panel2:#1b2921;--line:#2b3a30;--txt:#eff7f0;--muted:#9daf9f;--green:#a3e635;--green2:#d9f99d;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#263d2c 0,transparent 50%),var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:86px}
+header{padding:22px 18px 14px;display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:auto}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.5px}.logo span{color:var(--green)}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+main{max-width:760px;margin:auto;padding:0 16px}.hero{background:linear-gradient(130deg,#243c2b,#17231b);border:1px solid #38523b;border-radius:22px;padding:19px;margin-bottom:17px}.eyebrow{color:var(--green2);font-size:12px;font-weight:700}.hero h1{font-size:25px;margin:8px 0}.hero p{color:#c4d4c7;font-size:13px;line-height:1.7;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:17px}.stat{background:#ffffff0b;border-radius:13px;padding:10px}.stat b{display:block;font-size:19px}.stat small{color:#bdcdbf;font-size:11px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 12px}.sectionhead h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+button,input,select{font:inherit}button{border:0;cursor:pointer}.primary{background:var(--green);color:#172112;font-weight:800;padding:11px 15px;border-radius:12px}.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:10px 13px;border-radius:12px}.danger{color:var(--red);background:#fb71851a;border:1px solid #fb718533;padding:8px 10px;border-radius:10px}
+.days{display:flex;gap:8px;overflow:auto;padding:2px 0 10px}.day{white-space:nowrap;background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:10px 15px;border-radius:12px}.day.active{background:var(--green);color:#172112;border-color:var(--green);font-weight:800}
+.exercise{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}.exrow{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.exercise h3{font-size:15px;margin:0 0 6px}.tags{font-size:11px;color:var(--muted);line-height:1.6}.exactions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.smallbtn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:8px 10px;border-radius:10px;font-size:12px}
+input,select{background:#0d1510;color:var(--txt);border:1px solid var(--line);padding:12px;border-radius:12px;min-width:0;width:100%;outline:none}input:focus,select:focus{border-color:var(--green)}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:5}.modal.show{display:flex}.sheet{background:#111a14;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:20px;width:100%;max-width:760px;max-height:88vh;overflow:auto}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.sheet h2{font-size:18px;margin:0}.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.results{margin-top:12px}.result{padding:12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#101813f2;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:3;padding:9px 10px calc(9px + env(safe-area-inset-bottom))}.navinner{width:100%;max-width:760px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.navbtn{background:transparent;color:var(--muted);padding:8px;border-radius:11px;font-size:12px}.navbtn.active{background:var(--panel2);color:var(--green2)}
+.setrow{display:grid;grid-template-columns:35px 1fr 1fr 32px;gap:7px;align-items:center;margin:8px 0}.setrow span{font-size:12px;color:var(--muted)}.setrow input{padding:9px;text-align:center}.setrow button{background:#ffffff0c;color:var(--red);border-radius:9px;height:35px}
+.empty{text-align:center;padding:28px 12px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:16px;line-height:1.8}
+#toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:var(--green);color:#172112;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;display:none;z-index:10}
+@media(min-width:600px){.modal{align-items:center}.sheet{border-radius:22px}.hero{padding:24px}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">FIT<span>TRACK</span></div><div class="sub">خطتك، أوزانك، وتقدمك</div></div><div style="font-size:25px">🏋️</div></header>
+<main>
+<section class="hero">
+ <div class="eyebrow">مساحتك الرياضية</div><h1>تمرّن بطريقتك.</h1><p>أنشئ أيامك، اختر تمارينك، وسجّل كل مجموعة. بياناتك تبقى محفوظة على هذا الجهاز.</p>
+ <div class="stats"><div class="stat"><b id="dayCount">0</b><small>أيام تدريب</small></div><div class="stat"><b id="exerciseCount">0</b><small>تمارين في جدولك</small></div><div class="stat"><b id="sessionCount">0</b><small>مجموعات مسجلة</small></div></div>
+</section>
+<div id="view-plan">
+ <div class="sectionhead"><h2>جدولك الأسبوعي</h2><button class="primary" id="addDay">＋ يوم جديد</button></div>
+ <div class="days" id="days"></div>
+ <div class="sectionhead"><div><h2 id="dayTitle">اختر يومك</h2><div class="muted" id="daySub">أضف التمارين التي تريدها</div></div><button class="ghost" id="addExercise">＋ تمرين</button></div>
+ <div id="exerciseList"></div>
+</div>
+<div id="view-library" hidden>
+ <div class="sectionhead"><h2>مكتبة التمارين</h2><span class="muted" id="libStatus">تحميل المكتبة...</span></div>
+ <input id="search" placeholder="ابحث عن تمرين بالإنجليزية أو بالعربية..." autocomplete="off">
+ <div class="muted" style="margin-top:9px">أسماء التمارين الأصلية بالإنجليزية لتطابق مكتبة الحركة ثلاثية الأبعاد.</div>
+ <div class="results" id="libraryResults"></div>
+</div>
+<div id="view-progress" hidden>
+ <div class="sectionhead"><h2>سجل التمرين</h2><button class="ghost" id="export">تصدير نسخة</button></div>
+ <div id="history"></div>
+ <p class="muted" style="line-height:1.7">السجل محفوظ محلياً في متصفح هذا الجهاز. احفظ نسخة احتياطية دورياً باستخدام زر التصدير.</p>
+</div>
+</main>
+<nav class="bottomnav"><div class="navinner">
+<button class="navbtn active" data-view="plan">▦ الجدول</button><button class="navbtn" data-view="library">⌕ المكتبة</button><button class="navbtn" data-view="progress">↗ التقدم</button>
+</div></nav>
+<div class="modal" id="modal"><div class="sheet"><div class="sheethead"><h2 id="modalTitle">إضافة</h2><button class="ghost" id="closeModal">إغلاق</button></div><div id="modalBody"></div></div></div>
+<div id="toast"></div>
+<script>
+const CATALOG='https://raw.githubusercontent.com/cihataykas/talktofit-3d-exercises/main/data/catalog.json';
+const PLAYER='https://cihataykas.github.io/talktofit-3d-exercises/';
+const KEY='fittrack-ar-v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{days:[],selected:null,history:[]}, catalog=[],libReady=false;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1900)}
+function current(){return state.days.find(d=>d.id===state.selected)}
+function render(){
+ $('dayCount').textContent=state.days.length;$('exerciseCount').textContent=state.days.reduce((n,d)=>n+d.exercises.length,0);
+ $('sessionCount').textContent=state.history.reduce((n,h)=>n+h.sets.length,0);
+ $('days').innerHTML=state.days.map(d=>`<button class="day ${d.id===state.selected?'active':''}" data-day="${d.id}">${esc(d.name)}</button>`).join('');
+ $('days').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{state.selected=b.dataset.day;save()});
+ let d=current();$('dayTitle').textContent=d?d.name:'لا يوجد يوم محدد';$('daySub').textContent=d?`${d.exercises.length} تمرين`:'أنشئ يوماً للبدء';
+ $('exerciseList').innerHTML=!d?'<div class="empty">أنشئ يومك الأول، ثم اختر التمارين التي تحبها.</div>':d.exercises.length?d.exercises.map((e,i)=>`<article class="exercise"><div class="exrow"><div><h3>${esc(e.name)}</h3><div class="tags">${e.sets.length} مجموعات مخططة · ${esc((e.muscles||[]).slice(0,3).join('، ')||'')}</div></div><button class="danger" data-remove="${i}">حذف</button></div><div class="exactions"><button class="smallbtn" data-log="${i}">＋ تسجيل مجموعة</button><button class="smallbtn" data-3d="${esc(e.id)}">عرض الحركة 3D ↗</button></div><div id="sets-${i}">${e.sets.map((s,j)=>`<div class="setrow"><span>${j+1}</span><input type="number" min="0" placeholder="كجم" value="${s.weight??''}" data-weight="${i}:${j}"><input type="number" min="0" placeholder="تكرار" value="${s.reps??''}" data-reps="${i}:${j}"><button data-delset="${i}:${j}">×</button></div>`).join('')}</div></article>`).join(''):'<div class="empty">هذا اليوم فارغ. اضغط «تمرين» واختر من المكتبة.</div>';
+ $('exerciseList').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{d.exercises.splice(+b.dataset.remove,1);save()});
+ $('exerciseList').querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>{let e=d.exercises[+b.dataset.log];e.sets.push({weight:'',reps:''});save()});
+ $('exerciseList').querySelectorAll('[data-delset]').forEach(b=>b.onclick=()=>{let [i,j]=b.dataset.delset.split(':').map(Number);d.exercises[i].sets.splice(j,1);save()});
+ $('exerciseList').querySelectorAll('[data-weight],[data-reps]').forEach(inp=>inp.onchange=()=>{let [i,j]=(inp.dataset.weight||inp.dataset.reps).split(':').map(Number);d.exercises[i].sets[j][inp.dataset.weight?'weight':'reps']=inp.value;localStorage.setItem(KEY,JSON.stringify(state))});
+ $('exerciseList').querySelectorAll('[data-3d]').forEach(b=>b.onclick=()=>open3d(b.dataset['3d']));
+ $('history').innerHTML=state.history.length?state.history.slice().reverse().map(h=>`<article class="exercise"><b>${esc(h.exercise)}</b><div class="tags">${esc(h.day)} · ${new Date(h.date).toLocaleString('ar-EG')}</div><div style="margin-top:8px">${h.sets.map(s=>`<span class="smallbtn" style="display:inline-block;margin:3px">${s.weight||0} كجم × ${s.reps||0}</span>`).join('')}</div></article>`).join(''):'<div class="empty">لم تسجل مجموعات بعد. ابدأ من جدولك.</div>';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function modal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('show')}
+$('closeModal').onclick=()=>$('modal').classList.remove('show');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('show')};
+$('addDay').onclick=()=>{modal('إنشاء يوم تمرين',`<div class="field"><label>اسم اليوم</label><input id="dayName" placeholder="مثلاً: صدر وظهر"></div><button class="primary" id="saveDay">إنشاء اليوم</button>`);$('saveDay').onclick=()=>{let name=$('dayName').value.trim();if(!name)return;let d={id:crypto.randomUUID(),name,exercises:[]};state.days.push(d);state.selected=d.id;$('modal').classList.remove('show');save()}};
+$('addExercise').onclick=()=>{if(!current()){toast('أنشئ يوماً أولاً');return}showView('library')};
+function showView(v){['plan','library','progress'].forEach(x=>$('view-'+x).hidden=x!==v);document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='library'&&!libReady)loadCatalog()}
+document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+async function loadCatalog(){try{$('libStatus').textContent='جارٍ تحميل قائمة التمارين...';let r=await fetch(CATALOG);if(!r.ok)throw Error('catalog');catalog=await r.json();libReady=true;$('libStatus').textContent=`${catalog.length} تمرين`;renderLibrary()}catch(e){$('libStatus').textContent='تعذر تحميل المكتبة';$('libraryResults').innerHTML=`<div class="empty">تعذر الاتصال بمكتبة التمارين. تأكد من الإنترنت ثم أعد فتح تبويب المكتبة.<br><a style="color:var(--green2)" href="${PLAYER}" target="_blank">فتح عارض TalktoFit الأصلي</a></div>`}}
+function renderLibrary(){let q=$('search').value.trim().toLowerCase();let items=catalog.filter(e=>!q||e.name.toLowerCase().includes(q)||e.id.includes(q)||(e.muscles||[]).some(m=>m.name.toLowerCase().includes(q))).slice(0,70);
+ $('libraryResults').innerHTML=items.map(e=>`<div class="result"><div><b style="font-size:13px">${esc(e.name)}</b><div class="tags">${(e.muscles||[]).slice(0,3).map(m=>esc(m.name)).join(' · ')}</div></div><button class="primary" data-add="${esc(e.id)}">＋ أضف</button></div>`).join('')||'<div class="empty">لا توجد نتائج مطابقة.</div>';
+ $('libraryResults').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{let d=current();if(!d){toast('أنشئ يوماً أولاً');showView('plan');return}let e=catalog.find(x=>x.id===b.dataset.add);if(d.exercises.some(x=>x.id===e.id)){toast('التمرين موجود بالفعل');return}d.exercises.push({id:e.id,name:e.name,muscles:(e.muscles||[]).map(m=>m.name),sets:[{weight:'',reps:''},{weight:'',reps:''},{weight:'',reps:''}]});save();toast('أضيف التمرين إلى يومك')})}
+$('search').oninput=()=>renderLibrary();
+function open3d(id){let e=catalog.find(x=>x.id===id);modal('الحركة ثلاثية الأبعاد',`<div style="background:#080d09;border:1px solid var(--line);border-radius:15px;overflow:hidden"><iframe title="عارض التمارين ثلاثي الأبعاد" src="${PLAYER}" style="display:block;width:100%;height:min(68vh,650px);border:0;background:#080d09" allow="fullscreen" loading="lazy"></iframe></div><div class="exercise" style="margin-top:12px"><b>التمرين المحدد في جدولك: ${esc(e?.name||id)}</b><div class="tags" style="margin-top:6px">استخدم البحث داخل العارض للعثور على الاسم نفسه، ثم اختر النموذج وطريقة العرض وشغّل الحركة.</div></div><p class="muted" style="line-height:1.7">العارض الرسمي يعمل داخل هذه النافذة. يحتاج اتصالاً بالإنترنت لتحميل ملفات الحركة ثلاثية الأبعاد.</p><a href="${PLAYER}" target="_blank" rel="noopener" style="color:var(--green2);display:block;text-align:center;margin-top:10px">إذا لم يظهر العارض، افتحه في صفحة مستقلة ↗</a>`)}
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fittrack-backup.json';a.click();URL.revokeObjectURL(a.href)};
+render();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>

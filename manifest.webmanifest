@@ -1,0 +1,10 @@
+{
+  "name": "FitTrack عربي",
+  "short_name": "FitTrack",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c120f",
+  "theme_color": "#101713",
+  "lang": "ar",
+  "dir": "rtl"
+}
